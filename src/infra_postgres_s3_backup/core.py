@@ -146,6 +146,9 @@ class S3BackupClient:
             )
             if response.status_code >= 400:
                 raise RuntimeError(f"S3 LIST failed: HTTP {response.status_code}")
+        raw_xml = response.content.decode("utf-8", errors="ignore").upper()
+        if "<!DOCTYPE" in raw_xml or "<!ENTITY" in raw_xml:
+            raise ValueError("XML DOCTYPE and ENTITY declarations are not allowed")
         root = ET.fromstring(response.content)
         ns = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
         objects = []
